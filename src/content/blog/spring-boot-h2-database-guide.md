@@ -90,5 +90,3 @@ H2는 **개발 및 테스트 전용**으로만 사용해야 합니다.
 
 - **프로파일 분리**: 로컬은 `application.yml`(H2), 운영은 `application-prod.yml`(PostgreSQL + `h2.console.enabled: false` + `ddl-auto: validate`)로 분리해 관리합니다.
 - **PostgreSQL 호환성 점검**: `MODE=PostgreSQL`이 많은 부분을 맞춰주지만 100% 동일하지는 않으므로, 배포 전에는 실제 PostgreSQL 환경에서 통합 테스트를 한 번 더 검증하는 것이 안전합니다.
-
-이제 데이터베이스 이해까지 마쳤으니, 다음 글부터는 **`v0.2.0` — 자연어 문장을 Gemini API로 파싱해 가계부 내역으로 저장하는 핵심 백엔드 구현**을 시작해 보겠습니다!

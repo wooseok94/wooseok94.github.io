@@ -5,6 +5,7 @@
 - Every Git commit created by Gemini MUST include the trailer:
   `Co-authored-by: Gemini (Antigravity) <gemini-ai@users.noreply.github.com>`
 - Commits made directly by the user (`wooseok`) remain standalone without the AI trailer so AI-assisted changes and human edits are clearly distinguishable in Git history.
+- Do not include next-post teaser/preview sentences (e.g. "다음 글에서는...") at the end of blog posts.
 
 ## Development
 

@@ -77,5 +77,3 @@ Gradle을 쓰면 프로젝트 안에 **Gradle Wrapper**(`gradlew`, `gradlew.bat`
 2. **Gradle**: 빠른 빌드 속도와 간결한 `build.gradle` 설정, 그리고 현재 Spring Boot 생태계에서 가장 널리 쓰이는 표준 도구이기 때문입니다. *(처음 입문할 때 참고 자료가 가장 많은 Groovy DSL로 시작합니다.)*
 
 > **정리:** 안정적인 규칙과 레거시 호환이 최우선이라면 Maven도 여전히 좋은 선택이지만, 신규 Spring Boot 개인 프로젝트와 포트폴리오 목적이라면 **Java 21 + Gradle**이 가장 실용적인 조합입니다.
-
-다음 글에서는 **AI-ledger의 전체 기획과 아키텍처 설계**를 정리해 보겠습니다.
