@@ -1,0 +1,41 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+
+export async function getStaticPaths() {
+	const posts = (await getCollection('blog'))
+		.filter((post) => !post.data.draft)
+		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+	return posts.map((post, index) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+			prevPost: posts[index + 1] ?? null,
+			nextPost: posts[index - 1] ?? null,
+		},
+	}));
+}
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	prevPost: CollectionEntry<'blog'> | null;
+	nextPost: CollectionEntry<'blog'> | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const textLength = (post.body ?? '').replace(/\s+/g, '').length;
+const readingMinutes = Math.max(1, Math.ceil(textLength / 450));
+---
+
+<BlogPost
+	{...post.data}
+	headings={headings}
+	readingMinutes={readingMinutes}
+	prevPost={prevPost}
+	nextPost={nextPost}
+>
+	<Content />
+</BlogPost>

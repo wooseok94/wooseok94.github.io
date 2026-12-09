@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, category, tags } = post.data;
+---
+
+<a
+	href={`/blog/${post.id}/`}
+	class="post-card"
+	data-category={category}
+	data-tags={tags.join(',')}
+	data-search={`${title} ${description} ${category} ${tags.join(' ')}`.toLowerCase()}
+>
+	<div class="post-meta">
+		<span class="badge">{category}</span>
+		<span class="post-date"><FormattedDate date={pubDate} /></span>
+	</div>
+	<h3 class="post-title">{title}</h3>
+	<p class="post-desc">{description}</p>
+	{
+		tags.length > 0 && (
+			<div class="post-tags">
+				{tags.map((tag) => (
+					<span class="tag">#{tag}</span>
+				))}
+			</div>
+		)
+	}
+</a>
+
+<style>
+	.post-card {
+		display: block;
+		padding: 1.35rem 1.4rem;
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		text-decoration: none;
+		color: inherit;
+		box-shadow: var(--shadow-sm);
+		transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+	}
+
+	.post-card:hover {
+		transform: translateY(-2px);
+		border-color: var(--accent);
+		box-shadow: var(--shadow-md);
+		color: inherit;
+	}
+
+	.post-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.post-date {
+		font-size: 0.84rem;
+		color: var(--text-muted);
+	}
+
+	.post-title {
+		margin: 0 0 0.45rem;
+		font-size: 1.18rem;
+		font-weight: 700;
+		letter-spacing: -0.015em;
+		color: var(--text);
+		line-height: 1.4;
+	}
+
+	.post-card:hover .post-title {
+		color: var(--accent);
+	}
+
+	.post-desc {
+		margin: 0;
+		font-size: 0.94rem;
+		color: var(--text-secondary);
+		line-height: 1.6;
+	}
+
+	.post-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.9rem;
+	}
+</style>

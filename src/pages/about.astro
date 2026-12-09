@@ -1,0 +1,69 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { EMAIL, GITHUB_URL } from '../consts';
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title="소개" description="wooseok.log 소개 페이지입니다." />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article class="about-page">
+				<header class="page-header">
+					<h1>소개</h1>
+					<p>안녕하세요, 우석입니다.</p>
+				</header>
+
+				<div class="prose">
+					<h2>이 블로그에 대해</h2>
+					<p>
+						<strong>wooseok.log</strong>는 개인 프로젝트를 직접 만들고 운영해 나가면서 배운 것들을
+						정리하고, 개발 외의 관심사와 생각도 함께 기록하는 공간입니다.
+					</p>
+					<ul>
+						<li><strong>프로젝트</strong> — 기획, 설계, 구현 과정과 회고</li>
+						<li><strong>개발일지</strong> — 문제 해결(트러블슈팅)과 새로 배운 기술 정리</li>
+						<li><strong>블로그</strong> — 읽고 느낀 점, 일상과 아이디어 메모</li>
+					</ul>
+
+					<h2>연락처</h2>
+					<ul>
+						<li>
+							GitHub: <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">{GITHUB_URL}</a>
+						</li>
+						<li>
+							Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+						</li>
+					</ul>
+				</div>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 2rem;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.45rem;
+		font-size: 2rem;
+		font-weight: 800;
+		letter-spacing: -0.025em;
+	}
+
+	.page-header p {
+		margin: 0;
+		font-size: 1.04rem;
+		color: var(--text-secondary);
+	}
+</style>

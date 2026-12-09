@@ -1,0 +1,186 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { GITHUB_URL } from '../consts';
+
+interface Project {
+	title: string;
+	status: '진행 중' | '완료' | '준비 중';
+	description: string;
+	stack: string[];
+	repoUrl?: string;
+	blogLink?: string;
+}
+
+const projects: Project[] = [
+	{
+		title: 'wooseok.log (개발 블로그)',
+		status: '진행 중',
+		description:
+			'Astro와 GitHub Pages로 구축한 개인 개발 블로그입니다. 마크다운으로 글을 작성하고 GitHub에 푸시하면 GitHub Actions를 통해 자동으로 배포됩니다.',
+		stack: ['Astro', 'TypeScript', 'GitHub Actions', 'GitHub Pages'],
+		repoUrl: `${GITHUB_URL}/wooseok94.github.io`,
+		blogLink: '/blog/hello-github-pages/',
+	},
+	{
+		title: '첫 번째 개인 프로젝트 (기획 예정)',
+		status: '준비 중',
+		description:
+			'곧 시작할 개인 프로젝트가 이곳에 추가됩니다. 기획부터 설계, 구현, 트러블슈팅까지의 전 과정을 블로그 개발일지로 함께 기록할 예정입니다.',
+		stack: ['Coming Soon'],
+	},
+];
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title="프로젝트" description="진행 중이거나 완료한 개인 프로젝트 목록입니다." />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="page-header">
+				<h1>프로젝트</h1>
+				<p>만들고 있는 개인 프로젝트와 관련 개발 기록을 모아둔 공간입니다.</p>
+			</header>
+
+			<div class="project-grid">
+				{
+					projects.map((project) => (
+						<article class="project-card">
+							<div class="project-top">
+								<h2>{project.title}</h2>
+								<span
+									class:list={[
+										'status-pill',
+										{
+											active: project.status === '진행 중',
+											done: project.status === '완료',
+											planned: project.status === '준비 중',
+										},
+									]}
+								>
+									{project.status}
+								</span>
+							</div>
+							<p class="project-desc">{project.description}</p>
+							<div class="stack-row">
+								{project.stack.map((item) => (
+									<span class="tag">{item}</span>
+								))}
+							</div>
+							{(project.repoUrl || project.blogLink) && (
+								<div class="project-links">
+									{project.repoUrl && (
+										<a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+											GitHub 저장소 &rarr;
+										</a>
+									)}
+									{project.blogLink && <a href={project.blogLink}>관련 글 읽기 &rarr;</a>}
+								</div>
+							)}
+						</article>
+					))
+				}
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 2rem;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.45rem;
+		font-size: 2rem;
+		font-weight: 800;
+		letter-spacing: -0.025em;
+	}
+
+	.page-header p {
+		margin: 0;
+		color: var(--text-secondary);
+		font-size: 0.96rem;
+	}
+
+	.project-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+	}
+
+	.project-card {
+		padding: 1.5rem;
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.project-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 0.65rem;
+	}
+
+	.project-top h2 {
+		margin: 0;
+		font-size: 1.22rem;
+		font-weight: 700;
+		letter-spacing: -0.015em;
+	}
+
+	.status-pill {
+		flex-shrink: 0;
+		font-size: 0.76rem;
+		font-weight: 700;
+		padding: 0.22rem 0.65rem;
+		border-radius: 999px;
+	}
+
+	.status-pill.active {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.status-pill.done {
+		background: rgba(16, 185, 129, 0.14);
+		color: #059669;
+	}
+
+	.status-pill.planned {
+		background: var(--surface-hover);
+		color: var(--text-muted);
+	}
+
+	.project-desc {
+		margin: 0 0 1.05rem;
+		font-size: 0.95rem;
+		color: var(--text-secondary);
+		line-height: 1.65;
+	}
+
+	.stack-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.project-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.1rem;
+		margin-top: 1.15rem;
+		padding-top: 0.95rem;
+		border-top: 1px solid var(--border);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+</style>

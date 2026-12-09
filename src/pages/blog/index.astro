@@ -1,0 +1,257 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ['전체', ...new Set(posts.map((post) => post.data.category))];
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title="블로그" description="개발일지, 프로젝트 회고, 생각을 모은 글 목록입니다." />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="page-header">
+				<h1>블로그</h1>
+				<p>총 <strong>{posts.length}</strong>개의 글이 기록되어 있습니다.</p>
+			</header>
+
+			<div class="controls">
+				<div class="search-wrap">
+					<input
+						id="post-search"
+						type="search"
+						placeholder="제목, 설명, 태그 검색..."
+						aria-label="글 검색"
+					/>
+				</div>
+
+				<div class="filter-tabs" role="tablist" aria-label="카테고리 필터">
+					{
+						categories.map((cat, idx) => (
+							<button
+								type="button"
+								class:list={['filter-btn', { active: idx === 0 }]}
+								data-filter={cat}
+							>
+								{cat}
+							</button>
+						))
+					}
+				</div>
+			</div>
+
+			<p id="active-tag-banner" class="active-tag-banner" hidden>
+				<span>태그 필터: <strong id="active-tag-name"></strong></span>
+				<button type="button" id="clear-tag-btn">해제</button>
+			</p>
+
+			<div id="post-list" class="post-list">
+				{posts.map((post) => <PostCard post={post} />)}
+			</div>
+
+			<p id="empty-state" class="empty-state" hidden>조건에 맞는 글이 없습니다.</p>
+		</main>
+		<Footer />
+
+		<script is:inline>
+			(() => {
+				const searchInput = document.getElementById('post-search');
+				const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+				const cards = Array.from(document.querySelectorAll('#post-list .post-card'));
+				const emptyState = document.getElementById('empty-state');
+				const tagBanner = document.getElementById('active-tag-banner');
+				const tagNameEl = document.getElementById('active-tag-name');
+				const clearTagBtn = document.getElementById('clear-tag-btn');
+
+				const params = new URLSearchParams(window.location.search);
+				let currentCategory = params.get('category') || '전체';
+				let currentTag = params.get('tag') || '';
+
+				function syncButtons() {
+					let matched = false;
+					filterBtns.forEach((btn) => {
+						const isMatch = btn.dataset.filter === currentCategory;
+						btn.classList.toggle('active', isMatch);
+						if (isMatch) matched = true;
+					});
+					if (!matched && filterBtns[0]) {
+						currentCategory = '전체';
+						filterBtns[0].classList.add('active');
+					}
+				}
+
+				function applyFilters() {
+					const query = (searchInput?.value || '').trim().toLowerCase();
+					let visibleCount = 0;
+
+					if (currentTag) {
+						tagBanner.hidden = false;
+						tagNameEl.textContent = `#${currentTag}`;
+					} else {
+						tagBanner.hidden = true;
+					}
+
+					cards.forEach((card) => {
+						const cat = card.dataset.category || '';
+						const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+						const text = card.dataset.search || '';
+
+						const matchCategory = currentCategory === '전체' || cat === currentCategory;
+						const matchTag = !currentTag || tags.includes(currentTag);
+						const matchQuery = !query || text.includes(query);
+
+						const show = matchCategory && matchTag && matchQuery;
+						card.style.display = show ? '' : 'none';
+						if (show) visibleCount++;
+					});
+
+					emptyState.hidden = visibleCount > 0;
+				}
+
+				filterBtns.forEach((btn) => {
+					btn.addEventListener('click', () => {
+						currentCategory = btn.dataset.filter || '전체';
+						syncButtons();
+						applyFilters();
+					});
+				});
+
+				searchInput?.addEventListener('input', applyFilters);
+
+				clearTagBtn?.addEventListener('click', () => {
+					currentTag = '';
+					const url = new URL(window.location.href);
+					url.searchParams.delete('tag');
+					window.history.replaceState({}, '', url);
+					applyFilters();
+				});
+
+				syncButtons();
+				applyFilters();
+			})();
+		</script>
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 1.75rem;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.45rem;
+		font-size: 2rem;
+		font-weight: 800;
+		letter-spacing: -0.025em;
+	}
+
+	.page-header p {
+		margin: 0;
+		color: var(--text-secondary);
+		font-size: 0.96rem;
+	}
+
+	.controls {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.search-wrap input {
+		width: 100%;
+		padding: 0.72rem 1rem;
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+		color: var(--text);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		outline: none;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.search-wrap input:focus {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--accent-soft);
+	}
+
+	.filter-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.filter-btn {
+		padding: 0.42rem 0.85rem;
+		border-radius: 999px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--text-secondary);
+		font-family: var(--font-sans);
+		font-size: 0.86rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: all 0.15s ease;
+	}
+
+	.filter-btn:hover {
+		border-color: var(--border-strong);
+		color: var(--text);
+	}
+
+	.filter-btn.active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #ffffff;
+	}
+
+	.active-tag-banner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.65rem 0.95rem;
+		margin: 0 0 1.25rem;
+		border-radius: 10px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 0.88rem;
+	}
+
+	.active-tag-banner button {
+		padding: 0.2rem 0.6rem;
+		border-radius: 6px;
+		border: 1px solid var(--accent);
+		background: transparent;
+		color: var(--accent);
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.post-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 3rem 1rem;
+		color: var(--text-muted);
+		background: var(--surface);
+		border: 1px dashed var(--border);
+		border-radius: var(--radius-md);
+	}
+</style>

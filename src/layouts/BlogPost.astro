@@ -1,0 +1,325 @@
+---
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: MarkdownHeading[];
+	readingMinutes?: number;
+	prevPost?: CollectionEntry<'blog'> | null;
+	nextPost?: CollectionEntry<'blog'> | null;
+};
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	category,
+	tags = [],
+	heroImage,
+	headings = [],
+	readingMinutes,
+	prevPost = null,
+	nextPost = null,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<html lang="ko">
+	<head>
+		<BaseHead title={title} description={description} image={heroImage} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article class="post-article">
+				<header class="post-header">
+					<div class="post-top-meta">
+						<span class="badge">{category}</span>
+						<span class="dot" aria-hidden="true">&middot;</span>
+						<span class="date"><FormattedDate date={pubDate} /></span>
+						{
+							readingMinutes && (
+								<>
+									<span class="dot" aria-hidden="true">&middot;</span>
+									<span class="reading-time">약 {readingMinutes}분 읽기</span>
+								</>
+							)
+						}
+					</div>
+					<h1 class="post-heading">{title}</h1>
+					<p class="post-subtitle">{description}</p>
+					{
+						updatedDate && (
+							<p class="updated-date">
+								마지막 수정: <FormattedDate date={updatedDate} />
+							</p>
+						)
+					}
+					{
+						tags.length > 0 && (
+							<div class="tag-row">
+								{tags.map((tag) => (
+									<a href={`/blog?tag=${encodeURIComponent(tag)}`} class="tag tag-link">
+										#{tag}
+									</a>
+								))}
+							</div>
+						)
+					}
+				</header>
+
+				{
+					heroImage && (
+						<div class="hero-image">
+							<Image width={960} height={480} src={heroImage} alt={title} />
+						</div>
+					)
+				}
+
+				{
+					tocHeadings.length >= 2 && (
+						<details class="toc" open>
+							<summary>목차</summary>
+							<ul>
+								{tocHeadings.map((h) => (
+									<li class:list={[`depth-${h.depth}`]}>
+										<a href={`#${h.slug}`}>{h.text}</a>
+									</li>
+								))}
+							</ul>
+						</details>
+					)
+				}
+
+				<div class="prose">
+					<slot />
+				</div>
+
+				<hr />
+
+				<nav class="post-nav" aria-label="이전 및 다음 글">
+					<div class="post-nav-grid">
+						{
+							prevPost ? (
+								<a href={`/blog/${prevPost.id}/`} class="nav-card prev">
+									<span class="nav-label">&larr; 이전 글</span>
+									<span class="nav-title">{prevPost.data.title}</span>
+								</a>
+							) : (
+								<div />
+							)
+						}
+						{
+							nextPost && (
+								<a href={`/blog/${nextPost.id}/`} class="nav-card next">
+									<span class="nav-label">다음 글 &rarr;</span>
+									<span class="nav-title">{nextPost.data.title}</span>
+								</a>
+							)
+						}
+					</div>
+					<div class="back-row">
+						<a href="/blog" class="back-link">&larr; 전체 글 목록으로</a>
+					</div>
+				</nav>
+			</article>
+		</main>
+		<Footer />
+
+		<script is:inline>
+			(() => {
+				document.querySelectorAll('.prose pre').forEach((pre) => {
+					const btn = document.createElement('button');
+					btn.type = 'button';
+					btn.className = 'code-copy-btn';
+					btn.textContent = '복사';
+					btn.addEventListener('click', async () => {
+						const code = pre.querySelector('code')?.innerText ?? pre.innerText;
+						try {
+							await navigator.clipboard.writeText(code);
+							btn.textContent = '복사됨!';
+							setTimeout(() => {
+								btn.textContent = '복사';
+							}, 1600);
+						} catch {
+							btn.textContent = '실패';
+						}
+					});
+					pre.appendChild(btn);
+				});
+			})();
+		</script>
+	</body>
+</html>
+
+<style>
+	.post-header {
+		margin-bottom: 2rem;
+		padding-bottom: 1.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.post-top-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.88rem;
+		color: var(--text-muted);
+		margin-bottom: 0.9rem;
+	}
+
+	.post-heading {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.75rem, 3.8vw, 2.3rem);
+		font-weight: 800;
+		letter-spacing: -0.025em;
+		line-height: 1.3;
+		color: var(--text);
+	}
+
+	.post-subtitle {
+		margin: 0;
+		font-size: 1.04rem;
+		color: var(--text-secondary);
+		line-height: 1.65;
+	}
+
+	.updated-date {
+		margin: 0.65rem 0 0;
+		font-size: 0.84rem;
+		color: var(--text-muted);
+	}
+
+	.tag-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-top: 1.15rem;
+	}
+
+	.tag-link:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.hero-image {
+		margin-bottom: 2rem;
+	}
+
+	.hero-image img {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--border);
+	}
+
+	.toc {
+		margin: 0 0 2rem;
+		padding: 1rem 1.2rem;
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--border);
+	}
+
+	.toc summary {
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--text);
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.toc ul {
+		list-style: none;
+		padding: 0.75rem 0 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.toc li {
+		font-size: 0.88rem;
+		line-height: 1.5;
+	}
+
+	.toc li.depth-3 {
+		padding-left: 1rem;
+		font-size: 0.84rem;
+	}
+
+	.toc a {
+		color: var(--text-secondary);
+	}
+
+	.toc a:hover {
+		color: var(--accent);
+	}
+
+	.post-nav-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.9rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.nav-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		padding: 1rem 1.1rem;
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		color: inherit;
+		transition: border-color 0.15s ease, transform 0.15s ease;
+	}
+
+	.nav-card:hover {
+		border-color: var(--accent);
+		transform: translateY(-1px);
+		color: inherit;
+	}
+
+	.nav-card.next {
+		text-align: right;
+	}
+
+	.nav-label {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.nav-title {
+		font-size: 0.94rem;
+		font-weight: 600;
+		color: var(--text);
+		line-height: 1.4;
+	}
+
+	.back-row {
+		text-align: center;
+	}
+
+	.back-link {
+		font-size: 0.92rem;
+		font-weight: 600;
+	}
+
+	@media (max-width: 640px) {
+		.post-nav-grid {
+			grid-template-columns: 1fr;
+		}
+		.nav-card.next {
+			text-align: left;
+		}
+	}
+</style>

@@ -1,0 +1,218 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
+import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const recentPosts = posts.slice(0, 5);
+const categories = [...new Set(posts.map((post) => post.data.category))];
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="hero">
+				<p class="hero-kicker">개인 프로젝트 &amp; 개발 블로그</p>
+				<h1 class="hero-title">만들면서 배우고,<br />기록하며 쌓아갑니다.</h1>
+				<p class="hero-desc">
+					개인 프로젝트를 진행하며 부딪힌 문제와 해결 과정, 그리고 일상 속 생각들을 차곡차곡 기록하는
+					공간입니다.
+				</p>
+				<div class="hero-actions">
+					<a href="/blog" class="btn btn-primary">글 보러가기</a>
+					<a href="/projects" class="btn btn-secondary">프로젝트 보기</a>
+					<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+						GitHub &rarr;
+					</a>
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="section-header">
+					<h2>최근 글</h2>
+					<a href="/blog" class="section-more">전체 보기 ({posts.length}) &rarr;</a>
+				</div>
+				<div class="post-list">
+					{recentPosts.map((post) => <PostCard post={post} />)}
+				</div>
+			</section>
+
+			{
+				categories.length > 0 && (
+					<section class="section">
+						<div class="section-header">
+							<h2>카테고리</h2>
+						</div>
+						<div class="category-row">
+							{categories.map((cat) => {
+								const count = posts.filter((p) => p.data.category === cat).length;
+								return (
+									<a href={`/blog?category=${encodeURIComponent(cat)}`} class="category-pill">
+										<span>{cat}</span>
+										<span class="count">{count}</span>
+									</a>
+								);
+							})}
+						</div>
+					</section>
+				)
+			}
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.hero {
+		padding: 1.5rem 0 2.75rem;
+		border-bottom: 1px solid var(--border);
+		margin-bottom: 2.75rem;
+	}
+
+	.hero-kicker {
+		margin: 0 0 0.7rem;
+		font-size: 0.88rem;
+		font-weight: 700;
+		color: var(--accent);
+		letter-spacing: -0.01em;
+	}
+
+	.hero-title {
+		margin: 0 0 1rem;
+		font-size: clamp(1.9rem, 4.5vw, 2.55rem);
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		line-height: 1.28;
+		color: var(--text);
+	}
+
+	.hero-desc {
+		margin: 0 0 1.65rem;
+		max-width: 560px;
+		font-size: 1.02rem;
+		color: var(--text-secondary);
+		line-height: 1.7;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.6rem 1.1rem;
+		border-radius: 10px;
+		font-size: 0.92rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+	}
+
+	.btn-primary {
+		background: var(--accent);
+		color: #ffffff;
+	}
+
+	.btn-primary:hover {
+		background: var(--accent-hover);
+		color: #ffffff;
+		transform: translateY(-1px);
+	}
+
+	.btn-secondary {
+		background: var(--surface);
+		color: var(--text);
+		border: 1px solid var(--border);
+	}
+
+	.btn-secondary:hover {
+		border-color: var(--border-strong);
+		background: var(--surface-hover);
+		color: var(--text);
+	}
+
+	.btn-ghost {
+		color: var(--text-secondary);
+		padding-left: 0.75rem;
+		padding-right: 0.75rem;
+	}
+
+	.btn-ghost:hover {
+		color: var(--accent);
+	}
+
+	.section {
+		margin-bottom: 2.75rem;
+	}
+
+	.section-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		margin-bottom: 1.15rem;
+	}
+
+	.section-header h2 {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.section-more {
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	.post-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+	}
+
+	.category-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.category-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.48rem 0.9rem;
+		border-radius: 999px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		color: var(--text);
+		font-size: 0.9rem;
+		font-weight: 600;
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.category-pill:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.category-pill .count {
+		font-size: 0.78rem;
+		color: var(--text-muted);
+	}
+</style>
