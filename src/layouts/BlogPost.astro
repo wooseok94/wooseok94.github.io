@@ -21,6 +21,8 @@ const {
 	updatedDate,
 	category,
 	tags = [],
+	createdBy = 'Wooseok',
+	editedBy,
 	heroImage,
 	headings = [],
 	readingMinutes,
@@ -42,6 +44,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 				<header class="post-header">
 					<div class="post-top-meta">
 						<span class="badge">{category}</span>
+						<span class:list={['attr-badge', createdBy === 'Gemini' ? 'ai' : 'human']}>
+							{createdBy === 'Gemini' ? '✨ Gemini 작성' : '✍️ Wooseok 작성'}
+						</span>
+						{
+							editedBy && editedBy !== createdBy && (
+								<span class:list={['attr-badge', editedBy === 'Gemini' ? 'ai' : 'human']}>
+									{editedBy === 'Gemini' ? '✨ Gemini 수정' : '✍️ Wooseok 수정'}
+								</span>
+							)
+						}
 						<span class="dot" aria-hidden="true">&middot;</span>
 						<span class="date"><FormattedDate date={pubDate} /></span>
 						{

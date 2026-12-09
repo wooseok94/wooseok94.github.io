@@ -1,3 +1,11 @@
+## Attribution Rules (Required)
+
+- Every blog post created by Gemini MUST include `createdBy: 'Gemini'` in its frontmatter.
+- If Gemini edits a post authored by Wooseok (`createdBy: 'Wooseok'`), set `editedBy: 'Gemini'` in frontmatter.
+- Every Git commit created by Gemini MUST include the trailer:
+  `Co-authored-by: Gemini (Antigravity) <gemini-ai@users.noreply.github.com>`
+- Commits made directly by the user (`wooseok`) remain standalone without the AI trailer so AI-assisted changes and human edits are clearly distinguishable in Git history.
+
 ## Development
 
 When starting the dev server, use background mode:

@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, category, tags } = post.data;
+const { title, description, pubDate, category, tags, createdBy, editedBy } = post.data;
 ---
 
 <a
@@ -15,10 +15,22 @@ const { title, description, pubDate, category, tags } = post.data;
 	class="post-card"
 	data-category={category}
 	data-tags={tags.join(',')}
-	data-search={`${title} ${description} ${category} ${tags.join(' ')}`.toLowerCase()}
+	data-search={`${title} ${description} ${category} ${tags.join(' ')} ${createdBy} ${editedBy ?? ''}`.toLowerCase()}
 >
 	<div class="post-meta">
-		<span class="badge">{category}</span>
+		<div class="meta-left">
+			<span class="badge">{category}</span>
+			<span class:list={['attr-badge', createdBy === 'Gemini' ? 'ai' : 'human']}>
+				{createdBy === 'Gemini' ? '✨ Gemini 작성' : '✍️ Wooseok 작성'}
+			</span>
+			{
+				editedBy && editedBy !== createdBy && (
+					<span class:list={['attr-badge', editedBy === 'Gemini' ? 'ai' : 'human']}>
+						{editedBy === 'Gemini' ? '✨ Gemini 수정' : '✍️ Wooseok 수정'}
+					</span>
+				)
+			}
+		</div>
 		<span class="post-date"><FormattedDate date={pubDate} /></span>
 	</div>
 	<h3 class="post-title">{title}</h3>
@@ -56,10 +68,18 @@ const { title, description, pubDate, category, tags } = post.data;
 
 	.post-meta {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		margin-bottom: 0.6rem;
+		gap: 0.5rem 0.75rem;
+		margin-bottom: 0.65rem;
+	}
+
+	.meta-left {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
 	}
 
 	.post-date {

@@ -4,6 +4,7 @@ description: '채팅하듯 말로 쓰면 LLM이 자동으로 분류·기록해 �
 pubDate: '2026-12-09'
 category: '프로젝트'
 tags: ['AI-ledger', 'Spring Boot', 'React', 'Gemini API', '아키텍처']
+createdBy: 'Gemini'
 ---
 
 가계부 앱을 여러 번 깔아봤지만, 매번 며칠 못 가 포기하게 되는 이유는 단순했습니다.

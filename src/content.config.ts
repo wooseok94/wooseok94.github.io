@@ -12,6 +12,8 @@ const blog = defineCollection({
 			updatedDate: z.coerce.date().optional(),
 			category: z.string().default('개발일지'),
 			tags: z.array(z.string()).default([]),
+			createdBy: z.enum(['Gemini', 'Wooseok']).default('Wooseok'),
+			editedBy: z.enum(['Gemini', 'Wooseok']).optional(),
 			draft: z.boolean().default(false),
 			heroImage: z.optional(image()),
 		}),

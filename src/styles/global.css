@@ -284,6 +284,41 @@ html.dark .astro-code span {
 	line-height: 1.4;
 }
 
+.attr-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.28rem;
+	font-size: 0.74rem;
+	font-weight: 600;
+	padding: 0.18rem 0.55rem;
+	border-radius: 999px;
+	line-height: 1.4;
+}
+
+.attr-badge.ai {
+	background: rgba(139, 92, 246, 0.12);
+	color: #7c3aed;
+	border: 1px solid rgba(139, 92, 246, 0.24);
+}
+
+html.dark .attr-badge.ai {
+	background: rgba(167, 139, 250, 0.15);
+	color: #c4b5fd;
+	border-color: rgba(167, 139, 250, 0.28);
+}
+
+.attr-badge.human {
+	background: rgba(16, 185, 129, 0.12);
+	color: #047857;
+	border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+html.dark .attr-badge.human {
+	background: rgba(52, 211, 153, 0.15);
+	color: #6ee7b7;
+	border-color: rgba(52, 211, 153, 0.28);
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

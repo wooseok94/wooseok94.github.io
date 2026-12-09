@@ -4,6 +4,7 @@ description: 'Spring Boot 기반 개인 프로젝트 AI-ledger를 시작하며 J
 pubDate: '2026-12-09'
 category: '개발일지'
 tags: ['Java', 'Spring Boot', 'Gradle', 'Maven', 'AI-ledger']
+createdBy: 'Gemini'
 ---
 
 LLM 대화형 가계부 **AI-ledger**의 백엔드를 Java + Spring Boot로 개발하기로 결정하면서, 첫 번째로 마주한 선택지는 **"Java 몇 버전을 쓰고, 빌드 도구는 Maven과 Gradle 중 무엇을 쓸 것인가?"**였습니다.

@@ -4,6 +4,7 @@ description: '개인 프로젝트 진행 과정과 일상의 기록을 남기기
 pubDate: '2026-12-09'
 category: '프로젝트'
 tags: ['Astro', 'GitHub Pages', '블로그']
+createdBy: 'Gemini'
 ---
 
 개인 프로젝트를 본격적으로 시작하면서, 개발 과정과 배운 내용을 차곡차곡 기록할 블로그를 먼저 만들었습니다.

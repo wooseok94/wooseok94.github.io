@@ -4,6 +4,7 @@ description: '새 블로그 글을 추가할 때 바로 복사해서 쓸 수 있
 pubDate: '2026-12-09'
 category: '가이드'
 tags: ['Markdown', '가이드']
+createdBy: 'Gemini'
 ---
 
 새 글을 쓰고 싶을 때는 `src/content/blog/` 폴더 안에 `.md` 파일을 하나 추가하고 `git push`만 하면 자동으로 배포됩니다.
@@ -19,11 +20,14 @@ description: '목록과 검색 결과에 보여질 한두 줄 요약입니다.'
 pubDate: '2026-12-09'
 category: '개발일지'
 tags: ['프로젝트', '회고']
+createdBy: 'Wooseok' # 생략 시 기본값 'Wooseok' / AI가 작성한 경우 'Gemini'
+editedBy: 'Wooseok'  # 다른 작성자의 글을 직접 수정했을 때 추가 (선택)
 draft: false
 ---
 ```
 
 - `category`: `개발일지`, `프로젝트`, `회고`, `블로그` 등 원하는 이름을 자유롭게 적으면 블로그 목록 필터에 자동으로 추가됩니다.
+- `createdBy` / `editedBy`: 본인이 직접 쓴 글은 `Wooseok` 작성 배지가, Gemini가 작성한 글은 `Gemini` 작성 배지가 표시됩니다. Gemini가 쓴 글을 직접 다듬으셨다면 `editedBy: 'Wooseok'`을 추가해 수정 이력을 남길 수 있습니다.
 - `draft: true`: 아직 작성 중인 글은 `true`로 두면 배포 시 화면에 노출되지 않습니다.
 
 ## 2. 자주 쓰는 마크다운 문법
