@@ -6,7 +6,7 @@ category: '개발일지'
 tags: ['Java', 'Spring Boot', 'Gradle', 'Maven', 'AI-ledger']
 ---
 
-부부가 함께 쓰는 대화형 가계부 **AI-ledger**의 백엔드를 Java + Spring Boot로 개발하기로 결정하면서, 첫 번째로 마주한 선택지는 **"Java 몇 버전을 쓰고, 빌드 도구는 Maven과 Gradle 중 무엇을 쓸 것인가?"**였습니다.
+LLM 대화형 가계부 **AI-ledger**의 백엔드를 Java + Spring Boot로 개발하기로 결정하면서, 첫 번째로 마주한 선택지는 **"Java 몇 버전을 쓰고, 빌드 도구는 Maven과 Gradle 중 무엇을 쓸 것인가?"**였습니다.
 
 막연히 남들이 많이 쓰는 걸 고르기보다, 두 도구의 차이를 직접 비교하고 우리 프로젝트에 맞는 선택을 기록해 두려고 합니다.
 
