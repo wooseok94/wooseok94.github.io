@@ -1,11 +1,10 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { sortBlogPosts } from '../../utils/sortPosts';
 
 export async function getStaticPaths() {
-	const posts = (await getCollection('blog'))
-		.filter((post) => !post.data.draft)
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	const posts = sortBlogPosts((await getCollection('blog')).filter((post) => !post.data.draft));
 
 	return posts.map((post, index) => ({
 		params: { slug: post.id },

@@ -5,10 +5,9 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PostCard from '../components/PostCard.astro';
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { sortBlogPosts } from '../utils/sortPosts';
 
-const posts = (await getCollection('blog'))
-	.filter((post) => !post.data.draft)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = sortBlogPosts((await getCollection('blog')).filter((post) => !post.data.draft));
 
 const recentPosts = posts.slice(0, 5);
 const categories = [...new Set(posts.map((post) => post.data.category))];
